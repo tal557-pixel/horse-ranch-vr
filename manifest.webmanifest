@@ -1,0 +1,17 @@
+{
+  "name": "Horse Ranch 3D",
+  "short_name": "Horse Ranch",
+  "description": "Horse riding on a ranch, trails, jumping and races – on the phone or in VR",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1b130c",
+  "theme_color": "#1b130c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

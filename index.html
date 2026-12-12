@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1b130c">
+  <title>Horse Ranch 3D</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="touch"></div>
+
+  <div id="hud" class="hidden">
+    <div id="vitals" class="hidden">
+      <div id="horseName"></div>
+      <div class="bar"><span class="lbl" data-i18n="stamina"></span><div class="track"><div id="stFill" class="fill st"></div><div id="stCap" class="cap"></div></div><span id="stVal" class="val"></span></div>
+      <div class="bar"><span class="lbl" data-i18n="thirst"></span><div class="track"><div id="thFill" class="fill th"></div></div><span id="thVal" class="val"></span></div>
+    </div>
+    <canvas id="minimap" class="hidden" width="124" height="124"></canvas>
+
+    <div id="gaitBox" class="hidden"><div id="gaitBadge" class="g0"></div><div id="status"></div></div>
+
+    <div id="crosshair"></div>
+    <div id="target"></div>
+
+    <div id="rtop">
+      <button id="chatBtn" class="round hidden" aria-label="chat">💬</button>
+      <button id="netBox" class="pill hidden"></button>
+      <div id="compBox" class="pill hidden"></div>
+      <div id="runBox" class="pill hidden"><span id="runTime"></span><span id="runCp"></span></div>
+      <button id="viewBtn" class="round" aria-label="view">🎥</button>
+      <button id="menuBtn" class="round" aria-label="menu">☰</button>
+    </div>
+    <button id="buildBtn" class="round hidden" aria-label="build"><svg viewBox="0 0 72 40"><rect x="6" y="6" width="5" height="30" fill="#fff"/><rect x="61" y="6" width="5" height="30" fill="#fff"/><rect x="11" y="11" width="50" height="6" fill="#ff6a50"/><rect x="11" y="23" width="50" height="6" fill="#fff"/></svg><b data-i18n="build"></b></button>
+
+    <div id="jumpMeter" class="hidden">
+      <div class="jm-top"><span id="jmName"></span><b id="jmPct"></b></div>
+      <div class="jm-bar"><i id="jmFill"></i></div>
+      <div class="jm-chips"><span id="jmSpeed" class="chip"></span><span id="jmAngle" class="chip"></span><span id="jmHeight" class="chip"></span></div>
+      <div id="jmHint"></div>
+    </div>
+
+    <div id="chatLog"></div>
+
+    <div id="gaitBtns" class="hidden">
+      <button id="gaitUp" class="round gait">+</button>
+      <button id="gaitDown" class="round gait">−</button>
+    </div>
+
+    <button id="actSecondary" class="action small hidden"><span></span></button>
+    <button id="actPrimary" class="action hidden">
+      <svg class="ring hidden" viewBox="0 0 104 104"><circle id="drinkRing" cx="52" cy="52" r="48"></circle></svg>
+      <span></span>
+    </button>
+
+    <div id="joyBase"><div id="joyKnob"></div></div>
+    <div id="toast"></div>
+    <div id="compCount" class="hidden"></div>
+  </div>
+
+  <div id="tackPanel" class="hidden">
+    <div class="tp-head"><div id="tpTitle"></div><button id="tpClose" class="x">✕</button></div>
+    <div id="tpStats"></div>
+    <button id="tpBare" class="bare-toggle"></button>
+    <div class="tp-label" data-i18n="saddle"></div>
+    <div id="tpSaddles" class="tp-row"></div>
+    <div class="tp-label" data-i18n="bridle"></div>
+    <div id="tpBridles" class="tp-row"></div>
+    <div id="tpHint"></div>
+    <button id="tpDone" class="wide"></button>
+  </div>
+
+  <div id="obsPanel" class="hidden">
+    <div class="tp-head"><div id="opTitle"></div><button id="opClose" class="x">✕</button></div>
+    <div class="tp-label" data-i18n="obsType"></div>
+    <div id="opTypes" class="tp-row slim"></div>
+    <div class="tp-label"><span data-i18n="obsHeight"></span> (<span data-i18n="cm"></span>)</div>
+    <div id="opHeights" class="chips"></div>
+    <div class="tp-label" data-i18n="obsColor"></div>
+    <div id="opColors" class="chips"></div>
+    <div id="opInfo"></div>
+    <div class="op-btns"><button id="opRotate" class="wide"></button><button id="opReset" class="wide"></button><button id="opRemove" class="wide danger"></button><button id="opPlace" class="wide go"></button></div>
+  </div>
+
+  <div id="stats" class="modal hidden">
+    <div class="m-card stats-card">
+      <div class="tp-head"><h2 data-i18n="statsTitle"></h2><button id="statsClose" class="x">✕</button></div>
+      <div id="statsBody"></div>
+      <div class="op-btns"><button id="statsReset" class="wide danger" data-i18n="resetStats"></button></div>
+    </div>
+  </div>
+
+  <div id="trailPanel" class="modal hidden">
+    <div class="m-card trail-card">
+      <div class="tp-head"><h2 data-i18n="trailsTitle"></h2><button id="trClose" class="x">✕</button></div>
+      <p class="sub" data-i18n="trailsSub"></p>
+      <div id="trList" class="trail-grid"></div>
+      <div id="trNote" class="note"></div>
+    </div>
+  </div>
+
+  <div id="finishPanel" class="modal hidden">
+    <div class="m-card finish-card">
+      <h2 data-i18n="finishTitle"></h2>
+      <div id="fiBody"></div>
+      <div class="op-btns"><button id="fiAgain" class="wide go" data-i18n="rideAgain"></button><button id="fiOther" class="wide" data-i18n="otherTrail"></button><button id="fiRanch" class="wide" data-i18n="backToRanch"></button></div>
+      <button id="fiClose" class="wide subtle" data-i18n="close"></button>
+    </div>
+  </div>
+
+  <div id="foalPanel" class="modal hidden">
+    <div class="m-card foal-card">
+      <div class="tp-head"><h2 id="fpTitle"></h2><button id="fpClose" class="x">✕</button></div>
+      <div id="fpBody"></div>
+      <div id="fpActs" class="chips fp-acts"></div>
+    </div>
+  </div>
+
+  <div id="lungeBox" class="hidden">
+    <div id="lgTop"><span id="lgPrompt"></span><em id="lgScore"></em></div>
+    <div class="lg-time"><i id="lgBar"></i></div>
+    <div id="lgBtns" class="chips"></div>
+  </div>
+
+  <div id="charPanel" class="modal side hidden">
+    <div class="m-card ch-card">
+      <div class="tp-head"><h2>🧑 <span data-i18n="mChar"></span></h2><button id="chClose" class="x">✕</button></div>
+      <div class="tp-label" data-i18n="chPresets"></div>
+      <div id="chPresets" class="ch-presets"></div>
+      <div id="chOpts"></div>
+      <button id="chDone" class="wide go" data-i18n="chDone"></button>
+    </div>
+  </div>
+
+  <div id="compPanel" class="modal top hidden">
+    <div class="m-card comp-card">
+      <div class="tp-head"><h2>🏆 <span data-i18n="compTitle"></span></h2><button id="cpClose" class="x">✕</button></div>
+      <div class="cp-kinds">
+        <button id="cpKJump" class="cp-kind"><b>🚧</b><span data-i18n="compJump"></span></button>
+        <button id="cpKRace" class="cp-kind"><b>🌄</b><span data-i18n="compRace"></span></button>
+        <button id="cpKFlat" class="cp-kind"><b>🏇</b><span data-i18n="compFlat"></span></button>
+      </div>
+      <p id="cpDesc" class="sub"></p>
+      <div id="cpJumpOpts"><div class="tp-label" data-i18n="compLevel"></div><div id="cpLevels" class="chips"></div></div>
+      <div id="cpRaceOpts" class="hidden"><div class="tp-label" data-i18n="compTrack"></div><div id="cpTracks" class="chips"></div></div>
+      <div id="cpFlatOpts" class="hidden"><div class="tp-label" data-i18n="compLaps"></div><div id="cpLaps" class="chips"></div></div>
+      <div id="cpAiOpts">
+        <div class="tp-label" data-i18n="compRivals"></div><div id="cpCount" class="chips"></div>
+        <div class="tp-label" data-i18n="compSkill"></div><div id="cpSkill" class="chips"></div>
+      </div>
+      <div id="cpNote" class="note hidden"></div>
+      <button id="cpStart" class="wide go" data-i18n="compStart"></button>
+    </div>
+  </div>
+
+  <div id="compResults" class="modal hidden">
+    <div class="m-card finish-card">
+      <h2 id="crTitle"></h2>
+      <div id="crBody"></div>
+      <div class="op-btns"><button id="crAgain" class="wide go" data-i18n="compAgain"></button><button id="crSkip" class="wide hidden" data-i18n="compSkip"></button></div>
+      <button id="crClose" class="wide subtle" data-i18n="close"></button>
+    </div>
+  </div>
+
+  <div id="netPanel" class="modal top hidden">
+    <div class="m-card net-card">
+      <div class="tp-head"><h2 data-i18n="online"></h2><button id="npClose" class="x">✕</button></div>
+      <div id="npOut">
+        <p class="sub" data-i18n="onlineSub"></p>
+        <label class="fld"><span data-i18n="yourName"></span><input id="npName" maxlength="16" autocomplete="off" spellcheck="false"></label>
+        <button id="npCreate" class="wide go" data-i18n="createRoom"></button>
+        <div class="or"><span data-i18n="or"></span></div>
+        <div class="join-row"><input id="npCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr"><button id="npJoin" class="wide" data-i18n="joinRoom"></button></div>
+        <details id="npAdv"><summary data-i18n="server"></summary>
+          <label class="radio"><input type="radio" name="srv" id="npAuto"> <span data-i18n="serverAuto"></span></label>
+          <label class="radio"><input type="radio" name="srv" id="npCustom"> <span data-i18n="serverCustom"></span></label>
+          <input id="npUrl" dir="ltr" autocomplete="off" spellcheck="false">
+        </details>
+      </div>
+      <div id="npIn" class="hidden">
+        <div class="np-code"><small data-i18n="roomCode"></small><b id="npCodeShow"></b><small data-i18n="shareCode"></small></div>
+        <div class="tp-label" data-i18n="players"></div>
+        <ul id="npPlayers"></ul>
+        <button id="npLeave" class="wide danger" data-i18n="leaveRoom"></button>
+      </div>
+      <div id="npStatus"></div>
+      <div class="note" data-i18n="privacyNote"></div>
+    </div>
+  </div>
+
+  <div id="chatPanel" class="hidden">
+    <div class="ch-row"><input id="chInput" maxlength="120" autocomplete="off" spellcheck="false"><button id="chSend" class="go" data-i18n="send"></button><button id="chClose" class="x">✕</button></div>
+    <div id="chQuick" class="chips"></div>
+  </div>
+
+  <div id="mapLoading" class="hidden"><div class="ml-card"><div class="spinner"></div><div id="mlText"></div></div></div>
+
+  <div id="title">
+    <div class="t-card">
+      <div class="t-logo">🐎</div>
+      <h1 data-i18n="title"></h1>
+      <p data-i18n="subtitle"></p>
+      <div id="loading">Loading…</div>
+      <button id="playBtn" class="wide go" data-i18n="play"></button>
+      <button id="vrBtn" class="wide vr hidden"></button>
+      <div class="t-row">
+        <button id="langBtn" class="ghost"></button>
+        <button id="helpBtn" class="ghost" data-i18n="howto"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="menu" class="modal hidden">
+    <div class="m-card">
+      <h2 data-i18n="menu"></h2>
+      <button id="mResume" class="wide go" data-i18n="resume"></button>
+      <button id="mVr" class="wide vr hidden"></button>
+      <button id="mVrCenter" class="wide hidden"></button>
+      <button id="mVrComfort" class="wide hidden"></button>
+      <button id="mTrails" class="wide">🌄 <span data-i18n="trails"></span></button>
+      <button id="mChar" class="wide">🧑 <span data-i18n="mChar"></span></button>
+      <button id="mGrove" class="wide">🌳 <span data-i18n="mGrove"></span></button>
+      <button id="mTrack" class="wide">🏟️ <span data-i18n="mTrack"></span></button>
+      <button id="mComp" class="wide">🏆 <span data-i18n="compTitle"></span></button>
+      <button id="mCompQuit" class="wide danger hidden">🏳️ <span data-i18n="compQuit"></span></button>
+      <button id="mRanch" class="wide hidden">🏠 <span data-i18n="backToRanch"></span></button>
+      <button id="mOnline" class="wide">🌐 <span data-i18n="online"></span></button>
+      <button id="mSound" class="wide"></button>
+      <button id="mGfx" class="wide"></button>
+      <button id="mLang" class="wide"></button>
+      <button id="mReturn" class="wide" data-i18n="returnHorses"></button>
+      <button id="mStats" class="wide" data-i18n="statsTitle"></button>
+      <button id="mDefault" class="wide" data-i18n="defaultCourse"></button>
+      <button id="mClear" class="wide" data-i18n="clearCourse"></button>
+      <button id="mHelp" class="wide" data-i18n="howto"></button>
+    </div>
+  </div>
+
+  <div id="help" class="modal hidden">
+    <div class="m-card help-card">
+      <h2 data-i18n="howto"></h2>
+      <ul id="helpList"></ul>
+      <button id="helpClose" class="wide go" data-i18n="close"></button>
+    </div>
+  </div>
+
+  <div id="rotate"><div>⟳</div><p data-i18n="rotateDevice"></p></div>
+
+  <script src="vendor/three.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/gfx.js"></script>
+  <script src="js/photoassets.js"></script>
+  <script src="js/photo.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/trees.js"></script>
+  <script src="js/horseglb.js"></script>
+  <script src="js/horse.js"></script>
+  <script src="js/props.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/obstacles.js"></script>
+  <script src="js/trails.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/mqtt.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/people.js"></script>
+  <script src="js/avatars.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/trailmode.js"></script>
+  <script src="js/netmode.js"></script>
+  <script src="js/compete.js"></script>
+  <script src="js/view.js"></script>
+  <script src="js/foals.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/xr.js"></script>
+  <script>
+    HR.boot();
+    // installable web app: works offline once loaded (not inside the Android app)
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>
