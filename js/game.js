@@ -1299,7 +1299,7 @@
             this.audio.hoof(this.world.surfaceAt(h.pos.x, h.pos.z), 0.35 + strength * 0.9);
             this.hoofFx(h.pos.x, h.pos.z, h.yaw, leg, Math.abs(h.speed));
           } : null;
-          HR.animateHorse(h, dt, h.speed, h.speedMult, isRider ? h.gait : HALT, h.steer, h.vit.drinking, onStrike);
+          HR.animateHorse(h, dt, h.speed, h.speedMult, isRider || Math.abs(h.speed) > 0.05 ? h.gait : HALT, h.steer, h.vit.drinking || !!h.grazing, onStrike);
         }
         // stand with the slope: pitch fully, roll a little
         let tp = 0, tr = 0;
@@ -1337,7 +1337,12 @@
       const a0 = sock.localToWorld(_v1.copy(att[0]));
       const a1 = sock.localToWorld(_v2.copy(att[1]));
       let b0, b1, sag;
-      if (h.ridden && this.figureHands(h, (b0 = _v3), (b1 = _v4))) {
+      const held = h.ridden && this.xrReinPoints ? this.xrReinPoints(h, _v3, _v4) : 0;
+      if (held) {
+        b0 = _v3;
+        b1 = _v4;
+        sag = held;
+      } else if (h.ridden && this.figureHands(h, (b0 = _v3), (b1 = _v4))) {
         sag = 0.05;
       } else if (h.ridden && this.hands.visible && this.hands.parent === h.anchor) {
         b0 = h.anchor.localToWorld(_v3.set(0.085, -0.44, 0.68));

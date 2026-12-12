@@ -284,6 +284,7 @@
       // indoors the eye adapts to the dimmer light (as the cinematic renderer does)
       const ex = r.toneMappingExposure;
       r.toneMappingExposure = ex * (1 + 0.3 * (this.indoor || 0));
+      if (HR.Humans) HR.Humans.update(this);
       r.render(this.scene, X.cam);
       r.toneMappingExposure = ex;
       if (X.black && --X.black.n <= 0) {
@@ -437,9 +438,10 @@
       }
       const riding = this.mode === 'riding';
       if (riding) {
-        // reins on the left stick (forward: walk on, back: halt / back up), steering on either stick
-        inp.vr.x = HR.clamp(lx + rx, -1, 1);
-        inp.vr.y = ly;
+        // reins in the hands (grip buttons), or on the left stick (forward: walk on, back: halt / back up)
+        const hr = this.xrReins ? this.xrReins(L, R, dt) : null;
+        inp.vr.x = HR.clamp(lx + rx + (hr ? hr.x : 0), -1, 1);
+        inp.vr.y = hr && hr.y ? hr.y : ly;
         // pace: flick the right stick up or down, or the triggers
         if (Math.abs(ry) < 0.3) X.flick = true;
         if (X.flick && ry > 0.7) {

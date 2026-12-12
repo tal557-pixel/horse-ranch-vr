@@ -286,18 +286,20 @@
     renderChar() {
       const S = HR.STR[HR.lang], g = this.g, E = this.el, L = g.myLook;
       const code = HR.lookCode(L);
+      const real = !!HR.Humans && (L.av | 0) === 0;
       E.chPresets.innerHTML = '';
       for (const ch of HR.CHARACTERS) {
         const b = document.createElement('button');
         const sel = HR.lookCode(ch.look) === code;
         b.className = 'ch-pre' + (sel ? ' sel' : '');
         const c = (k) => HR.LOOK_OPT[k][ch.look[k]];
-        b.innerHTML = '<i style="background:' + c('jacket') + '"><em style="background:' + c('skin') + '"></em><u style="background:' + c('helmet') + '"></u></i><span>' + HR.esc(ch.name[HR.lang]) + '</span>';
+        const face = real && HR.Humans && HR.Humans.THUMB[HR.Humans.PRESET[ch.id]];
+        b.innerHTML = (face ? '<i class="face" style="background-image:url(' + face + ')"></i>' : '<i style="background:' + c('jacket') + '"><em style="background:' + c('skin') + '"></em><u style="background:' + c('helmet') + '"></u></i>') + '<span>' + HR.esc(ch.name[HR.lang]) + '</span>';
         b.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
           g.audio.click();
-          this.setLook(ch.look);
+          this.setLook(Object.assign({}, ch.look, { av: L.av | 0 }));
         });
         E.chPresets.appendChild(b);
       }
@@ -310,7 +312,7 @@
         box.className = 'chips';
         items.forEach(([val, html, swatch]) => {
           const b = document.createElement('button');
-          b.className = (swatch ? 'sw' : 'chipbtn') + (L[key] === val ? ' sel' : '');
+          b.className = (swatch ? 'sw' : 'chipbtn') + ((key === 'av' ? L[key] | 0 : L[key]) === val ? ' sel' : '');
           if (swatch) b.style.background = swatch;
           else b.innerHTML = html;
           b.addEventListener('click', (e) => {
@@ -325,6 +327,15 @@
         E.chOpts.appendChild(wrap);
       };
       const sw = (key) => HR.LOOK_OPT[key].map((hex, i) => [i, '', hex]);
+      if (HR.Humans) row(S.chStyle, 'av', [[0, S.chReal], [1, S.chClassic]]);
+      if (real) {
+        row(S.chHelmet, 'helmet', sw('helmet'));
+        const note = document.createElement('div');
+        note.className = 'ch-note';
+        note.textContent = S.chRealNote;
+        E.chOpts.appendChild(note);
+        return;
+      }
       row(S.chBody, 'body', [['f', S.chFemale], ['m', S.chMale]]);
       row(S.chSkin, 'skin', sw('skin'));
       row(S.chHair, 'hair', HR.LOOK_OPT.hair.map((h, i) => [i, S.chHairs[h]]));

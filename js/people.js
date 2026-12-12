@@ -17,9 +17,10 @@
     helmet: ['#16181d', '#1d2b4a', '#5a3a24', '#70747a', '#ece8de'],
     boots: ['#161616', '#3d2617'],
     eyes: ['#4a2f1c', '#3b6a9e', '#4f7a48', '#6b5a3c'],
+    av: ['real', 'classic'], // 1.10: realistic (Rocketbox) or the stylised figure
   };
   HR.LOOK_OPT = OPT;
-  const KEYS = ['skin', 'hair', 'hairColor', 'jacket', 'breeches', 'helmet', 'boots', 'eyes'];
+  const KEYS = ['skin', 'hair', 'hairColor', 'jacket', 'breeches', 'helmet', 'boots', 'eyes', 'av'];
 
   HR.CHARACTERS = [
     { id: 'noa', name: { he: 'נועה', en: 'Noa' }, look: { body: 'f', skin: 1, hair: 0, hairColor: 2, jacket: 0, breeches: 0, helmet: 0, boots: 0, eyes: 0 } },
@@ -37,8 +38,10 @@
   HR.lookCode = (L) => (L.body === 'm' ? 'm' : 'f') + KEYS.map((k) => P36[HR.clamp(L[k] | 0, 0, OPT[k].length - 1)]).join('');
   /** Code → look (null if invalid). */
   HR.lookFrom = (code) => {
-    if (typeof code !== 'string' || code.length !== KEYS.length + 1 || (code[0] !== 'f' && code[0] !== 'm')) return null;
+    // codes from before 1.10 have no style letter (realistic)
+    if (typeof code !== 'string' || (code.length !== KEYS.length + 1 && code.length !== KEYS.length) || (code[0] !== 'f' && code[0] !== 'm')) return null;
     const L = { body: code[0] };
+    if (code.length === KEYS.length) code += '0';
     for (let i = 0; i < KEYS.length; i++) {
       const v = P36.indexOf(code[i + 1]);
       if (v < 0 || v >= OPT[KEYS[i]].length) return null;

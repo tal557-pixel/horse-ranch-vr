@@ -386,7 +386,7 @@
     },
   };
 
-  HR.VERSION = '1.9.1';
+  HR.VERSION = '1.10.0';
 
   // ---------------------------------------------------------------- trails & online play
   Object.assign(HR.STR.he, {
@@ -810,7 +810,7 @@
     vrFail: 'לא הצלחנו להיכנס ל‑VR',
     vrNoQuest: 'מצב VR עובד בדפדפן של משקפי Meta Quest',
     vrWelcome: 'ברוכים הבאים ל‑VR! 🥽',
-    vrHint: 'מקל שמאלי – הליכה / היגוי ומושכות · מקל ימני – קצב (למעלה/למטה) וסיבוב · A / B – פעולות · X – מרכוז · Y – תפריט',
+    vrHint: 'Grip – לאחוז במושכות · מקל שמאלי – הליכה / היגוי · מקל ימני – קצב וסיבוב · A / B – פעולות · X – מרכוז · Y – תפריט',
     vrLoading: 'טוען…',
     vrLowered: 'איכות ה‑VR הותאמה כדי לשמור על תמונה חלקה',
     vrPoint: 'הצבע עם הבקר ולחץ על ההדק',
@@ -825,9 +825,37 @@
     vrFail: 'Could not enter VR',
     vrNoQuest: 'VR mode works in the Meta Quest browser',
     vrWelcome: 'Welcome to VR! 🥽',
-    vrHint: 'Left stick – walk / steer and reins · Right stick – pace (up/down) and turn · A / B – actions · X – recenter · Y – menu',
+    vrHint: 'Grip – hold the reins · Left stick – walk / steer · Right stick – pace and turn · A / B – actions · X – recenter · Y – menu',
     vrLoading: 'Loading…',
     vrLowered: 'VR quality adjusted to keep the picture smooth',
     vrPoint: 'Point with the controller and pull the trigger',
+  });
+
+  // ---------------------------------------------------------------- 1.10: hands on the reins, the crop, realistic people
+  Object.assign(HR.STR.he, {
+    cropTake: 'לקחת שוט רכיבה',
+    cropReturn: 'להחזיר את שוט הרכיבה',
+    cropTaken: 'לקחת שוט רכיבה 🏇 – נגיעה קלה מאחורי הרגל מדרבנת את הסוס',
+    cropReturned: 'השוט הוחזר',
+    cropUse: 'שוט (C)',
+    cropTooMuch: 'הסוס לא אוהב שמצליפים בו יותר מדי – בעדינות 🙂',
+    vrReinsHint: 'Grip = לאחוז במושכות · משיכה = פנייה / עצירה · הקפצה = מהר יותר',
+    chStyle: 'סגנון הדמויות',
+    chReal: 'ראליסטי',
+    chClassic: 'מעוצב',
+    chRealNote: 'דמויות סרוקות ראליסטיות (Microsoft Rocketbox)',
+  });
+  Object.assign(HR.STR.en, {
+    cropTake: 'Take a riding crop',
+    cropReturn: 'Put the riding crop away',
+    cropTaken: 'Riding crop in hand 🏇 – a light tap behind the leg urges the horse on',
+    cropReturned: 'Crop put away',
+    cropUse: 'Crop (C)',
+    cropTooMuch: 'Your horse does not like the crop too often – gently 🙂',
+    vrReinsHint: 'Grip = hold the reins · pull = turn / stop · flick = faster',
+    chStyle: 'Character style',
+    chReal: 'Realistic',
+    chClassic: 'Stylised',
+    chRealNote: 'Scanned realistic characters (Microsoft Rocketbox)',
   });
 })(window.HR);

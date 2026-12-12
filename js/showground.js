@@ -196,8 +196,10 @@
     // spectators: on the benches and along the barriers, built from the riders' figures and merged
     const people = new Batch();
     let pm = null;
+    const spots = [];
     const fig = (look, x, y, z, yaw, sitting) => {
-      const F = HR.People.build(look);
+      spots.push({ x, y, z, yaw, sitting, hip: 0.5 });
+      const F = HR.People.build(look, { real: false });
       if (sitting) poseSitting(F);
       else HR.People.poseWalking(F, 0, 0, rng() * 10);
       F.head.rotation.y = (rng() - 0.5) * 0.9;
@@ -231,6 +233,8 @@
     const crowd = new T.Group();
     root.add(crowd);
     if (pm) people.build(crowd, pm);
+    // realistic, motion-captured spectators replace the merged figures once their data is in (humans.js)
+    if (HR.Humans) HR.Humans.crowd(spots, crowd, root);
 
     // ---------------------------------------------------------- a bronze statue by the yard, on a stone plinth
     if (HR.STATUE) {
@@ -292,7 +296,9 @@
     return {
       meshes: built,
       update(camPos) {
-        crowd.visible = HR.Gfx.level !== 'low' && camPos.distanceToSquared(C0) < 75 * 75;
+        const near = camPos.distanceToSquared(C0) < 75 * 75;
+        const real = !!HR.Humans && HR.Humans.crowdVisible(near);
+        crowd.visible = !real && HR.Gfx.level !== 'low' && near;
       },
     };
   };

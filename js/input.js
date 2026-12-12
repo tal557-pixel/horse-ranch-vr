@@ -167,6 +167,7 @@
         else if (k === 'q') this.fire('secondary');
         else if (k === 'r' || k === '+' || k === '=' || k === 'Shift') this.fire('gaitUp');
         else if (k === 'f' || k === '-' || k === 'Control') this.fire('gaitDown');
+        else if (k === 'c') this.fire('crop');
       } else {
         this.keys.delete(k);
       }

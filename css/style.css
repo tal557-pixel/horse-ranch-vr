@@ -378,6 +378,9 @@ html[dir="rtl"] .modal.side { justify-content: flex-start; }
 .ch-pre i { position: relative; width: 30px; height: 34px; border-radius: 10px 10px 6px 6px; display: block; }
 .ch-pre i em { position: absolute; left: 8px; top: -9px; width: 14px; height: 14px; border-radius: 50%; }
 .ch-pre i u { position: absolute; left: 7px; top: -12px; width: 16px; height: 8px; border-radius: 8px 8px 0 0; }
+.ch-pre i.face { width: 46px; height: 46px; border-radius: 50%; background-size: cover; background-position: center; box-shadow: 0 0 0 2px rgba(255,255,255,.25); }
+.ch-note { font-size: 12px; opacity: .7; margin: 4px 2px 0; }
+#gaitBtns .crop svg { display: block; margin: auto; }
 .ch-row .chips { gap: 6px; }
 .sw { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); padding: 0; flex: none; }
 .sw.sel { border: 3px solid #f2c14e; box-shadow: 0 0 0 2px rgba(0,0,0,.4); }

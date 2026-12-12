@@ -577,8 +577,114 @@
       bones.neck.rotation.x -= 0.3 * w;
     }
 
+    // natural behaviour (h.act = { kind, t, T, side }): rear, buck, playful hop, pawing, head toss, shake, resting a hind leg
+    const act = h.act;
+    if (act) {
+      A.actKind = act.kind;
+      A.actU = HR.clamp(act.t / act.T, 0, 1);
+      A.actSide = act.side || 1;
+      A.actAmp = act.amp || 1;
+    }
+    A.actW = HR.moveTowards(A.actW || 0, act ? 1 : 0, dt * (act ? 8 : 2.5));
+    bones.body.position.z = J.body.z;
+    if (A.actW > 0.001 && A.actKind) actPose(A, bones, HR.smooth(A.actW), A.t);
+
     return P;
   };
+
+  const ss = (a, b, x) => HR.smooth(HR.clamp((x - a) / (b - a), 0, 1));
+  const lerpTo = (o, k, v, w) => (o[k] = o[k] + (v - o[k]) * w);
+  /** Blends one behaviour pose over the gait pose (u = 0..1 through the action, w = blend weight). */
+  function actPose(A, bones, w, time) {
+    const u = A.actU, kind = A.actKind, side = A.actSide, amp = A.actAmp;
+    const L = bones.legs, body = bones.body, neck = bones.neck, head = bones.head, tail = bones.tail;
+    if (kind === 'rear') {
+      // up on the hind legs: body pitched nose-up round the hips, hind legs under the body, front legs paddling
+      const e = ss(0, 0.32, u) * (1 - ss(0.7, 1, u)) * w * amp;
+      const pad = Math.sin(time * 9);
+      lerpTo(body.rotation, 'x', -0.78, e);
+      body.position.y += 0.37 * e;
+      body.position.z -= 0.06 * e;
+      for (const leg of L) {
+        if (leg.front) {
+          lerpTo(leg.upper.rotation, 'x', -1.05 + 0.28 * pad, e);
+          lerpTo(leg.lower.rotation, 'x', 1.75 + 0.3 * Math.sin(time * 9 + 1.2), e);
+        } else {
+          lerpTo(leg.upper.rotation, 'x', 1.02, e);
+          lerpTo(leg.lower.rotation, 'x', 0.62, e);
+        }
+      }
+      lerpTo(neck.rotation, 'x', 0.38, e);
+      head.rotation.x += 0.22 * e;
+      lerpTo(tail.rotation, 'x', 0.25, e);
+    } else if (kind === 'buck') {
+      // hindquarters thrown up, hind legs kicking out, head down, front legs braced
+      const e = Math.sin(Math.PI * u) * w * amp;
+      const kick = ss(0.25, 0.5, u) * (1 - ss(0.62, 0.95, u));
+      lerpTo(body.rotation, 'x', 0.34, e);
+      body.position.y += 0.1 * e;
+      body.position.z += 0.36 * e;
+      for (const leg of L) {
+        if (leg.front) {
+          lerpTo(leg.upper.rotation, 'x', -0.36, e);
+          lerpTo(leg.lower.rotation, 'x', 0.05, e);
+        } else {
+          lerpTo(leg.upper.rotation, 'x', -0.3 - 0.75 * kick, e);
+          lerpTo(leg.lower.rotation, 'x', 0.35 - 0.3 * kick, e);
+        }
+      }
+      lerpTo(neck.rotation, 'x', 0.95, e);
+      lerpTo(tail.rotation, 'x', 0.9, e);
+    } else if (kind === 'hop') {
+      // a playful leap: all four off the ground, legs tucked
+      const s = Math.sin(Math.PI * u);
+      const e = w * amp;
+      body.position.y += 0.34 * s * e;
+      body.rotation.x += -0.16 * Math.sin(2 * Math.PI * u) * e;
+      for (const leg of L) {
+        lerpTo(leg.upper.rotation, 'x', leg.front ? -0.55 : 0.3, s * e);
+        lerpTo(leg.lower.rotation, 'x', leg.front ? 1.25 : 0.75, s * e);
+      }
+      neck.rotation.x += -0.15 * s * e;
+      lerpTo(tail.rotation, 'x', 0.7, s * e);
+    } else if (kind === 'paw') {
+      // one front hoof scrapes the ground, three times
+      const e = ss(0, 0.12, u) * (1 - ss(0.88, 1, u)) * w;
+      const c = Math.max(0, Math.sin(u * Math.PI * 2 * 3));
+      const leg = L[side > 0 ? 0 : 1];
+      lerpTo(leg.upper.rotation, 'x', -0.55 * c + 0.12, e);
+      lerpTo(leg.lower.rotation, 'x', 1.25 * c + 0.05, e);
+      neck.rotation.x += 0.3 * e;
+      neck.rotation.y += 0.12 * side * e;
+    } else if (kind === 'toss') {
+      // head thrown up and shaken
+      const e = Math.sin(Math.PI * u) * w * amp;
+      neck.rotation.x += -0.5 * e;
+      neck.rotation.y += 0.22 * Math.sin(u * Math.PI * 4) * e;
+      head.rotation.x += -0.25 * e;
+    } else if (kind === 'shake') {
+      // a shake from the head down the body (after a roll, or against flies)
+      const e = ss(0, 0.15, u) * (1 - ss(0.75, 1, u)) * w;
+      const f = Math.sin(time * 38);
+      neck.rotation.y += 0.32 * f * e;
+      neck.rotation.x += 0.1 * e;
+      body.rotation.z += 0.05 * Math.sin(time * 38 - 1.2) * e * ss(0.25, 0.45, u);
+      tail.rotation.z += 0.5 * f * e;
+    } else if (kind === 'rest') {
+      // dozing: weight off one hind leg (hip dropped, hoof tipped), head low
+      const e = ss(0, 0.15, u) * (1 - ss(0.85, 1, u)) * w;
+      const leg = L[side > 0 ? 2 : 3];
+      lerpTo(leg.lower.rotation, 'x', 0.5, e);
+      lerpTo(leg.upper.rotation, 'x', 0.16, e);
+      body.rotation.z += 0.035 * side * e;
+      body.position.y -= 0.025 * e;
+      neck.rotation.x += 0.3 * e;
+    } else if (kind === 'swish') {
+      const e = Math.sin(Math.PI * u) * w;
+      tail.rotation.z += 0.6 * Math.sin(time * 14) * e;
+      tail.rotation.x += 0.2 * e;
+    }
+  }
 
   // ---------------------------------------------------------------- tack models
 
