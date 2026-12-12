@@ -526,6 +526,7 @@
 
     const SUN_DIR = [40, 80, 30];
     const dressing = HR.dressRanch ? HR.dressRanch({ root, S, addCol, terrainH, sunDir: SUN_DIR }) : null;
+    const show = HR.dressShowground ? HR.dressShowground({ root, addCol, terrainH }) : null;
     S.build(M, root);
     root.traverse((o) => {
       if (!o.isMesh) return;
@@ -655,6 +656,7 @@
       update(dt, time, camPos) {
         if (shrubs) shrubs.update(camPos);
         if (dressing) dressing.update(dt, time);
+        if (show) show.update(camPos);
         for (const g of gates) {
           if (g.t !== g.target) {
             g.t = HR.moveTowards(g.t, g.target, dt / 0.7);

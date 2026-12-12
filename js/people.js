@@ -183,12 +183,23 @@
     }
     hg.add('satin', ell(0.021, 0.0068, 0.009), V(0, -0.051, 0.09), lip);
     hg.add('satin', ell(0.017, 0.0045, 0.006), V(0, -0.0565, 0.088), lip.clone().multiplyScalar(0.85));
-    // helmet with peak and harness
-    hg.add('gloss', new T.SphereGeometry(0.112, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.53).scale(1, 0.97, 1.1), V(0, 0.016, -0.006), helmet);
-    hg.add('cloth', new T.CylinderGeometry(0.08, 0.08, 0.01, 18, 1, false, -Math.PI / 2, Math.PI).scale(1, 1, 0.75), V(0, 0.012, 0.094), helmet.clone().multiplyScalar(0.85), HR.eulerQ(0.22, 0, 0));
-    hg.add('cloth', lathe([[0.114, 0.0], [0.114, 0.012], [0.0, 0.013]], 22, 1.1), V(0, 0.01, -0.006), helmet.clone().multiplyScalar(0.7));
-    for (const sx of [-1, 1]) hg.add('cloth', new T.BoxGeometry(0.006, 0.085, 0.012), V(sx * 0.08, -0.05, 0.022), HR.col('#1c1c1c'), HR.eulerQ(0.15, 0, sx * 0.12));
-    hg.add('cloth', new T.TorusGeometry(0.058, 0.004, 4, 16, Math.PI).rotateZ(Math.PI), V(0, -0.075, 0.03), HR.col('#1c1c1c'), HR.eulerQ(0.6, 0, 0));
+    const hat = L.hat || 'helmet';
+    if (hat === 'helmet') {
+      // helmet with peak and harness
+      hg.add('gloss', new T.SphereGeometry(0.112, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.53).scale(1, 0.97, 1.1), V(0, 0.016, -0.006), helmet);
+      hg.add('cloth', new T.CylinderGeometry(0.08, 0.08, 0.01, 18, 1, false, -Math.PI / 2, Math.PI).scale(1, 1, 0.75), V(0, 0.012, 0.094), helmet.clone().multiplyScalar(0.85), HR.eulerQ(0.22, 0, 0));
+      hg.add('cloth', lathe([[0.114, 0.0], [0.114, 0.012], [0.0, 0.013]], 22, 1.1), V(0, 0.01, -0.006), helmet.clone().multiplyScalar(0.7));
+      for (const sx of [-1, 1]) hg.add('cloth', new T.BoxGeometry(0.006, 0.085, 0.012), V(sx * 0.08, -0.05, 0.022), HR.col('#1c1c1c'), HR.eulerQ(0.15, 0, sx * 0.12));
+      hg.add('cloth', new T.TorusGeometry(0.058, 0.004, 4, 16, Math.PI).rotateZ(Math.PI), V(0, -0.075, 0.03), HR.col('#1c1c1c'), HR.eulerQ(0.6, 0, 0));
+    } else {
+      // bare head (spectators): a crown of hair, maybe a cap
+      hg.add('satin', new T.SphereGeometry(0.097, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.56).scale(1, 0.98, 1.08), V(0, 0.012, -0.008), hairC);
+      if (hat === 'cap') {
+        const capC = HR.col(L.capHex || '#1f2c52');
+        hg.add('cloth', new T.SphereGeometry(0.103, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.5).scale(1, 0.82, 1.08), V(0, 0.022, -0.006), capC);
+        hg.add('cloth', new T.CylinderGeometry(0.085, 0.085, 0.008, 18, 1, false, -Math.PI / 2, Math.PI).scale(1, 1, 0.95), V(0, 0.024, 0.096), capC.clone().multiplyScalar(0.88), HR.eulerQ(0.1, 0, 0));
+      }
+    }
     // hair
     const style = OPT.hair[HR.clamp(L.hair | 0, 0, OPT.hair.length - 1)];
     const nape = () => hg.add('satin', ell(0.088, 0.068, 0.08), V(0, -0.016, -0.03), hairC);

@@ -386,7 +386,7 @@
     },
   };
 
-  HR.VERSION = '1.9.0';
+  HR.VERSION = '1.9.1';
 
   // ---------------------------------------------------------------- trails & online play
   Object.assign(HR.STR.he, {

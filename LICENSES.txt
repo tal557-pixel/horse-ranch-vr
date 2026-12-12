@@ -35,3 +35,11 @@ SOFTWARE.
    Converted with tools-gen/ (downscaled, recoloured, leaf cluster and grass tuft cards cut from the scans).
 
 3) three.js — MIT License, see vendor/THREE_LICENSE.txt
+
+1.9.1) Models supplied by the game's owner (check each source's licence before publishing the game more widely):
+   - Show-ground props (tents, marquee, crowd barriers, benches, flags, bunting, banners, scoreboard, results board,
+     tables, chairs, parasols, speakers…): spectator_fbx_lod0.zip, converted by tools-gen/convprops.mjs into js/showprops.js
+     (colours assigned by material name).
+   - Bronze horse statue: horse.obj ("cantering Connemara", made with Meshy AI), simplified by tools-gen/convstatue.py
+     into js/statue.js.
+   - Grazing horses in the field: a_white_spotted_horse.glb, converted by tools-gen/convspotted.py into js/spotted.js.
